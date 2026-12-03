@@ -1,0 +1,7 @@
+# Cache de Python
+__pycache__/
+
+# Se generan solos al correr el programa y pesan demasiado para GitHub
+datos/
+modelos/
+resultados/envios_segmentados.csv

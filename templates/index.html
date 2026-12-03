@@ -1,0 +1,483 @@
+<!doctype html>
+<!-- El HTML lo saque de app.py a este archivo porque ya estaba muy largo.
+     Despues le fui poniendo los colores pastel y el menu de arriba. -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logistica Mexicana</title>
+
+<style>
+    /* Colores de la paleta pastel en un solo lugar */
+    :root {
+        --azul: #7E9BD1;
+        --azul-oscuro: #5F7DB8;
+        --azul-gris: #93B5CC;
+        --menta: #B4E1D2;
+        --menta-clara: #D7EDE1;
+        --rosa: #EAC2D4;
+        --texto: #3B4256;
+        --suave: #6B7790;
+        --fondo: #F5F7FB;
+        --linea: #E3E8F0;
+    }
+
+    * { box-sizing: border-box; }
+
+    /* Al dar clic en el menu, baja suavecito a la seccion */
+    html { scroll-behavior: smooth; }
+
+    body {
+        font-family: "Segoe UI", Arial, sans-serif;
+        margin: 0;
+        background: var(--fondo);
+        color: var(--texto);
+        line-height: 1.5;
+    }
+
+    /* Encabezado */
+    header {
+        background: linear-gradient(120deg, var(--azul), var(--azul-gris));
+        color: white;
+        padding: 30px 24px;
+        text-align: center;
+    }
+    header h1 { margin: 0; font-size: 30px; font-weight: 600; }
+    header p { margin: 6px 0 0; opacity: 0.9; }
+
+    /* Menu que se queda arriba al bajar */
+    nav {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(6px);
+        border-bottom: 1px solid var(--linea);
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 10px;
+    }
+    nav a {
+        text-decoration: none;
+        color: var(--texto);
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 14px;
+    }
+    nav a:hover { background: var(--menta-clara); }
+
+    main { max-width: 1100px; margin: 0 auto; padding: 0 20px 40px; }
+
+    /* Resumen rapido debajo del menu */
+    /* Antes tenia margen negativo y el menu le tapaba la parte de arriba */
+    .resumen-rapido {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 14px;
+        margin-top: 24px;
+        margin-bottom: 26px;
+    }
+    .kpi {
+        background: white;
+        border-radius: 14px;
+        padding: 16px 20px;
+        box-shadow: 0 4px 14px rgba(60, 70, 100, 0.08);
+    }
+    .kpi span { display: block; font-size: 13px; color: var(--suave); }
+    .kpi b { font-size: 26px; }
+
+    /* Tarjetas de cada actividad */
+    .tarjeta {
+        background: white;
+        border-radius: 16px;
+        padding: 22px 26px;
+        margin-bottom: 24px;
+        box-shadow: 0 2px 8px rgba(60, 70, 100, 0.06);
+        scroll-margin-top: 70px;   /* para que el menu no tape el titulo */
+        overflow-x: auto;
+    }
+
+    .titulo { display: flex; align-items: center; gap: 12px; }
+    .titulo h2 { margin: 0; font-size: 22px; }
+
+    /* Circulito con el numero de la actividad */
+    .numero {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        flex-shrink: 0;
+    }
+    .n1 { background: var(--azul); color: white; }
+    .n2 { background: var(--azul-gris); color: white; }
+    .n3 { background: var(--menta); }
+    .n4 { background: var(--rosa); }
+    .n5 { background: var(--menta-clara); }
+
+    /* Frase corta que explica que hace la seccion */
+    .explica { color: var(--suave); margin: 6px 0 16px 50px; }
+
+    h3 { color: var(--suave); font-size: 16px; margin: 18px 0 6px; }
+
+    /* Dos columnas que se vuelven una en pantallas chicas */
+    .dos-columnas {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 20px;
+        align-items: start;
+    }
+
+    /* Tablas */
+    /* Pandas les pone border 1 y salian lineas gruesas, aqui se quitan */
+    /* y todas ocupan el ancho completo para que queden alineadas */
+    table { border-collapse: collapse; border: none; width: 100%; margin: 8px 0 12px; font-size: 14px; }
+    th, td { border: none; border-bottom: 1px solid var(--linea); padding: 8px 10px; text-align: center; }
+    thead th { background: var(--menta-clara); vertical-align: bottom; }
+    thead tr { text-align: center !important; }
+    tbody th { color: var(--suave); font-weight: 600; }
+    tbody tr:hover { background: #FAFBFE; }
+
+    /* Nota corta debajo de una tabla */
+    .nota {
+        background: var(--fondo);
+        border-left: 4px solid var(--azul-gris);
+        border-radius: 8px;
+        padding: 10px 14px;
+        font-size: 14px;
+        color: var(--suave);
+    }
+
+    /* Secciones que se abren y cierran para las tablas largas */
+    details {
+        background: var(--fondo);
+        border-radius: 10px;
+        padding: 10px 14px;
+        margin: 10px 0;
+    }
+    summary { cursor: pointer; font-weight: 600; color: var(--azul-oscuro); }
+
+    /* Metricas */
+    .metricas {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 12px;
+        margin: 10px 0;
+    }
+    .metrica {
+        background: var(--menta-clara);
+        border-radius: 12px;
+        padding: 12px 16px;
+    }
+    .metrica span { display: block; font-size: 13px; color: var(--suave); }
+    .metrica b { font-size: 22px; }
+
+    pre { background: var(--fondo); padding: 12px; border-radius: 10px; margin: 6px 0; }
+    img { max-width: 100%; border-radius: 10px; }
+
+    /* Formulario */
+    .probador {
+        background: linear-gradient(120deg, #F3F6FC, #F6FBF8);
+        border: 1px dashed var(--azul-gris);
+        border-radius: 14px;
+        padding: 18px 20px;
+        margin-top: 22px;
+    }
+    .probador h3 { margin-top: 0; color: var(--texto); }
+
+    form {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 12px;
+        align-items: end;
+    }
+    label { font-size: 13px; color: var(--suave); display: flex; flex-direction: column; gap: 4px; }
+    input, select {
+        padding: 8px 10px;
+        border: 1px solid var(--linea);
+        border-radius: 8px;
+        font-size: 15px;
+    }
+    select { background: white; }
+    input:focus, select:focus { outline: 2px solid var(--azul-gris); border-color: transparent; }
+
+    button {
+        background: var(--azul);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 10px 18px;
+        font-size: 15px;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+    button:hover { background: var(--azul-oscuro); }
+
+    /* Resultado con barrita de probabilidad */
+    .resultado { margin-top: 16px; }
+    .etiqueta {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 14px;
+    }
+    .tarde { background: var(--rosa); }
+    .tiempo { background: var(--menta); }
+
+    .barra {
+        height: 14px;
+        background: var(--linea);
+        border-radius: 10px;
+        overflow: hidden;
+        margin-top: 8px;
+    }
+    .relleno { height: 100%; border-radius: 10px; }
+
+    .aviso {
+        background: var(--menta);
+        border-radius: 10px;
+        padding: 12px 16px;
+        font-weight: 600;
+    }
+
+    footer { text-align: center; color: var(--suave); font-size: 13px; padding: 10px 0 30px; }
+</style>
+</head>
+<body>
+
+<header>
+    <h1>Sistema inteligente de logistica</h1>
+    <p>Logistica Mexicana S.A. de C.V. &middot; Prediccion de retrasos, segmentacion y reconocimiento de numeros</p>
+</header>
+
+<!-- Menu para brincar a cada seccion -->
+<nav>
+    <a href="#datos">1. Datos</a>
+    <a href="#random-forest">2. Random Forest</a>
+    <a href="#probar">Probar un envio</a>
+    <a href="#kmeans">3. K-Means</a>
+    <a href="#cnn">4. CNN</a>
+    <a href="#verificacion">Verificacion</a>
+</nav>
+
+<main>
+
+<!-- Resumen rapido con lo mas importante de un vistazo -->
+<div class="resumen-rapido">
+    <div class="kpi"><span>Envios generados</span><b>{{ "{:,}".format(total) }}</b></div>
+    <div class="kpi"><span>Envios con retraso</span><b>{{ "%.1f"|format(porcentaje_retraso) }} %</b></div>
+    <div class="kpi"><span>Accuracy Random Forest</span><b>{{ "%.1f"|format(rf.accuracy * 100) }} %</b></div>
+    <div class="kpi">
+        <span>Accuracy CNN</span>
+        <b>{% if cnn %}{{ "%.1f"|format(cnn.accuracy * 100) }} %{% else %}&mdash;{% endif %}</b>
+    </div>
+</div>
+
+<!-- Actividad 1, datos y Spark -->
+<section class="tarjeta" id="datos">
+    <div class="titulo"><div class="numero n1">1</div><h2>Generacion de datos</h2></div>
+    <p class="explica">Se inventa un millon de envios y se cargan en Spark para resumirlos.</p>
+
+    <div class="metricas">
+        <div class="metrica"><span>Datos generados</span><b>{{ "{:,}".format(total) }}</b></div>
+        <div class="metrica"><span>Registros en Spark</span><b>{{ "{:,}".format(spark.total) }}</b></div>
+    </div>
+
+    <h3>Primeros registros</h3>
+    {{ primeros | safe }}
+
+    <div class="dos-columnas">
+        <div>
+            <h3>Retrasos en total (Spark)</h3>
+            {{ por_retraso | safe }}
+            <!-- Esta nota la puse porque esta tabla es corta y quedaba un hueco -->
+            <p class="nota">
+                Hay unos 10 envios con retraso por cada uno a tiempo, los datos estan desbalanceados.
+                En la tabla de al lado se ve que entre mas trafico, mas retrasos.
+            </p>
+        </div>
+        <div>
+            <h3>Retrasos por nivel de trafico (Spark)</h3>
+            {{ por_trafico | safe }}
+        </div>
+    </div>
+
+    <details>
+        <summary>Ver resumen estadistico completo</summary>
+        {{ resumen | safe }}
+    </details>
+</section>
+
+<!-- Actividad 2, Random Forest -->
+<section class="tarjeta" id="random-forest">
+    <div class="titulo"><div class="numero n2">2</div><h2>Random Forest</h2></div>
+    <p class="explica">Aprende de los envios pasados para predecir si uno va a llegar tarde.</p>
+
+    <p>Entrenamiento: <b>{{ "{:,}".format(rf.entrenamiento) }}</b> envios &middot;
+       Prueba: <b>{{ "{:,}".format(rf.prueba) }}</b> envios</p>
+
+    <div class="metricas">
+        <div class="metrica"><span>Accuracy</span><b>{{ "%.4f"|format(rf.accuracy) }}</b></div>
+        <div class="metrica"><span>Precision</span><b>{{ "%.4f"|format(rf.precision) }}</b></div>
+        <div class="metrica"><span>Recall</span><b>{{ "%.4f"|format(rf.recall) }}</b></div>
+        <div class="metrica"><span>F1-score</span><b>{{ "%.4f"|format(rf.f1) }}</b></div>
+    </div>
+
+    <div class="dos-columnas">
+        <div>
+            <h3>Matriz de confusion</h3>
+            <img src="/resultados/matriz_confusion.png" alt="Matriz de confusion">
+        </div>
+        <div>
+            <h3>Importancia de variables</h3>
+            {{ importancias | safe }}
+            <details>
+                <summary>Ver reporte por clase</summary>
+                <pre>{{ rf.reporte }}</pre>
+            </details>
+        </div>
+    </div>
+
+    <!-- Formulario para probar un envio nuevo -->
+    <div class="probador" id="probar">
+        <h3>Probar un envio nuevo</h3>
+        <form method="post" action="/#probar">
+            {% for variable in variables %}
+                <label>
+                    {{ variable }}
+                    {% if variable in binarias %}
+                        <!-- Las de si o no salen como selector -->
+                        <select name="{{ variable }}">
+                            <option value="0" {{ 'selected' if valores[variable] == 0 }}>No</option>
+                            <option value="1" {{ 'selected' if valores[variable] == 1 }}>Si</option>
+                        </select>
+                    {% else %}
+                        <input type="number" step="any" name="{{ variable }}" value="{{ valores[variable] }}"
+                               min="{{ limites[variable][0] }}" max="{{ limites[variable][1] }}" required>
+                    {% endif %}
+                </label>
+            {% endfor %}
+            <button type="submit">Predecir</button>
+        </form>
+
+        {% if probabilidad is not none %}
+            {% set tarde = probabilidad >= 0.5 %}
+            <div class="resultado">
+                <span class="etiqueta {{ 'tarde' if tarde else 'tiempo' }}">
+                    {{ "Llega con retraso" if tarde else "Llega a tiempo" }}
+                </span>
+                &nbsp;Probabilidad de retraso: <b>{{ "%.1f"|format(probabilidad * 100) }} %</b>
+
+                <!-- Barrita que se llena segun la probabilidad -->
+                <div class="barra">
+                    <div class="relleno"
+                         style="width: {{ probabilidad * 100 }}%;
+                                background: {{ 'var(--rosa)' if tarde else 'var(--menta)' }};"></div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Actividad 3, K-Means -->
+<section class="tarjeta" id="kmeans">
+    <div class="titulo"><div class="numero n3">3</div><h2>K-Means</h2></div>
+    <p class="explica">Junta los envios parecidos en 3 grupos, sin saber cuales se retrasaron.</p>
+
+    <!-- La grafica va a todo lo ancho porque tiene dos partes -->
+    <img src="/resultados/segmentacion_kmeans.png" alt="Segmentacion K-Means">
+
+    <!-- La tabla de conteo salia muy estirada, asi que la puse a un lado de una nota -->
+    <div class="dos-columnas">
+        <div>
+            <h3>Envios por grupo</h3>
+            {{ conteo | safe }}
+        </div>
+        <div>
+            <h3>Que quiere decir cada grupo</h3>
+            <p class="nota">
+                Grupo 0, envios pesados con buen clima.<br>
+                Grupo 1, envios con mal clima, son los que mas se retrasan.<br>
+                Grupo 2, envios ligeros con buen clima, son los que menos se retrasan.<br>
+                Las demas variables salen casi iguales en los tres grupos.
+            </p>
+        </div>
+    </div>
+
+    <h3>Como es cada grupo (promedios)</h3>
+    {{ perfil | safe }}
+</section>
+
+<!-- Actividad 4, CNN -->
+<section class="tarjeta" id="cnn">
+    <div class="titulo"><div class="numero n4">4</div><h2>CNN</h2></div>
+    <p class="explica">Una red neuronal que reconoce numeros escritos a mano (MNIST).</p>
+
+    {% if cnn %}
+        <div class="metricas">
+            <div class="metrica"><span>Accuracy CNN (10,000 imagenes)</span><b>{{ "%.2f"|format(cnn.accuracy * 100) }} %</b></div>
+            <div class="metrica"><span>Dispositivo</span><b>{{ cnn.dispositivo }}</b></div>
+        </div>
+
+        <!-- Elegir que imagen de prueba se le muestra a la red -->
+        <div class="probador" id="elegir-imagen">
+            <h3>Elegir una imagen de prueba</h3>
+            <form method="get" action="/#cnn">
+                <label>
+                    Numero de imagen (0 a 9999)
+                    <input type="number" name="imagen" min="0" max="9999" value="{{ imagen_cnn.indice }}" required>
+                </label>
+                <button type="submit">Ver prediccion</button>
+                <!-- Puse los dos botones juntos, con formnovalidate el de al azar no pide el numero -->
+                <button type="submit" name="azar" value="1" formnovalidate style="background: var(--azul-gris);">Una al azar</button>
+            </form>
+
+            <div class="dos-columnas" style="margin-top: 16px;">
+                <div>
+                    <div class="metricas">
+                        <div class="metrica"><span>Numero real</span><b>{{ imagen_cnn.real }}</b></div>
+                        <div class="metrica"><span>Numero reconocido</span><b>{{ imagen_cnn.prediccion }}</b></div>
+                        <div class="metrica"><span>Seguridad de la red</span><b>{{ "%.1f"|format(imagen_cnn.confianza * 100) }} %</b></div>
+                    </div>
+                    {% if imagen_cnn.real == imagen_cnn.prediccion %}
+                        <span class="etiqueta tiempo">La red acerto</span>
+                    {% else %}
+                        <span class="etiqueta tarde">La red se equivoco</span>
+                    {% endif %}
+                </div>
+                <div>
+                    <!-- El v del final hace que el navegador no muestre la imagen vieja guardada -->
+                    <img src="/resultados/cnn_elegida.png?v={{ imagen_cnn.indice }}" alt="Imagen elegida" style="max-width: 260px;">
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <p>La CNN no se ejecuto (EJECUTAR_CNN = False).</p>
+    {% endif %}
+</section>
+
+<!-- Verificacion -->
+<section class="tarjeta" id="verificacion">
+    <div class="titulo"><div class="numero n5">&#10003;</div><h2>Verificacion general</h2></div>
+    <p class="explica">Se revisa que los datos esten completos y sin errores.</p>
+
+    <div class="metricas">
+        <div class="metrica"><span>Registros</span><b>{{ "{:,}".format(ver.registros) }}</b></div>
+        <div class="metrica"><span>Valores nulos</span><b>{{ ver.nulos }}</b></div>
+        <div class="metrica"><span>Clusters</span><b>{{ ver.clusters }}</b></div>
+    </div>
+    <p>Columnas: {{ ver.columnas | join(", ") }}</p>
+    <div class="aviso">&#10003; Todas las validaciones fueron correctas.</div>
+</section>
+
+</main>
+
+<footer>Examen Unidad 3 &middot; Fundamentos de Inteligencia Artificial</footer>
+
+</body>
+</html>
